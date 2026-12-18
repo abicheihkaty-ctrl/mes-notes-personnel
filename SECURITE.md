@@ -40,3 +40,20 @@ Classement du plus sensible au moins sensible :
 1. Un étudiant essaie de consulter les notes d'un autre étudiant en modifiant l'identifiant présent dans une requête HTTP.
 2. Un utilisateur non authentifié essaie de modifier les notes en accédant directement à un endpoint de l'API.
 3. Un attaquant externe essaie de voler les identifiants d'un enseignant en utilisant une fausse page de connexion.
+
+## 5. Ce que l'API fournie refuse
+
+Les tests de sécurité réalisés avec le compte étudiant ont donné les résultats suivants :
+
+| Tentative | Résultat HTTP | Observation |
+|---|---|---|
+| GET /api/notes?etudiant=4 | 200 OK | L'API retourne les notes de l'étudiant connecté, et non celles de l'étudiant 4. |
+| GET /api/notes/10 | 404 Not Found | La note demandée est introuvable. Ce résultat seul ne permet pas de confirmer un contrôle d'accès. |
+| POST /api/notes comme étudiant | 403 Forbidden | La création de notes est réservée aux enseignants. |
+| GET /api/etudiants sans jeton | 401 Unauthorized | L'accès est refusé en l'absence de jeton. |
+| GET /api/etudiants avec un jeton invalide | 401 Unauthorized | L'accès est refusé avec un jeton invalide. |
+| GET /api/etudiants avec un jeton falsifié | 401 Unauthorized | L'API refuse le jeton dont le contenu a été modifié sans recalculer la signature. |
+
+**Conclusion :**
+
+L'API vérifie l'authentification et les autorisations selon le rôle de l'utilisateur. Elle refuse les accès non authentifiés, les jetons invalides et les opérations réservées aux enseignants.
